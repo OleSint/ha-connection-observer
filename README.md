@@ -257,6 +257,11 @@ Alle Einstellungen — sowie Benachrichtigungsvorlagen und der HA-Reparaturen-Sc
 
 ## Changelog
 
+### v1.3.14 *(released)*
+
+**Improvement: More robust label handling, and no deprecation warning on newer Home Assistant versions**  
+Reading the observer labels (`observer_critical`, `observer_watch`, `observer_ignore`) from the entity and device registries is now tolerant of label collections that aren't a Python `set` — one user reported a `TypeError` on every registry update that kept the label caches from refreshing. Looping over the device registry also no longer uses the mapping-style access that Home Assistant deprecated in 2026.9 (it logged a warning and stops working in 2027.9). The new code works on older and newer Home Assistant versions alike. Thanks to [cliffordwhansen](https://github.com/cliffordwhansen) for the report and the fix ([#11](https://github.com/OleSint/ha-connection-observer/pull/11)).
+
 ### v1.3.13 *(released)*
 
 **Bugfix: The notification target field didn't work with the generic `notify.send_message` action**  
