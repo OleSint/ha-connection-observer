@@ -628,7 +628,7 @@ class ConnectionObserverCoordinator:
         ignore: set[str] = set()
 
         for entry in er.entities.values():
-            labels = entry.labels or set()
+            labels = set(entry.labels or ())
             if not (labels & {LABEL_CRITICAL, LABEL_WATCH, LABEL_IGNORE}):
                 continue
             if not entry.device_id:
@@ -645,8 +645,13 @@ class ConnectionObserverCoordinator:
                 ignore.add(key)
 
         # Also honour labels assigned directly to the device (not just to entities).
-        for device in dr.devices.values():
-            labels = device.labels or set()
+        # Iterating dr.devices yields DeviceEntry objects from HA 2026.9 on, where
+        # using it as a mapping (.values() etc.) is deprecated. Up to HA 2026.8 it is
+        # a plain mapping, so iterating it yields device IDs instead.
+        for device in dr.devices:
+            if isinstance(device, str):
+                device = dr.devices[device]
+            labels = set(device.labels or ())
             if not (labels & {LABEL_CRITICAL, LABEL_WATCH, LABEL_IGNORE}):
                 continue
             key = device.id
